@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор магнитного поля и силы Лоренца</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Расчет магнитного поля и силы Лоренца</h1>
+        
+       <!-- магнитное поле -->
+        <h2>1. Расчет магнитного поля</h2>
+        <div class="info-text">Выберите тип источника и введите параметры для расчета индукции магнитного поля</div>
+        
+        <div class="form-group">
+            <label>Тип источника:</label>
+            <select id="fieldType">
+                <option value="wire">Прямой провод с током</option>
+                <option value="loop">Круговой виток</option>
+                <option value="solenoid">Соленоид</option>
+            </select>
+        </div>
+
+        <div class="form-row">
+            <div class="form-col">
+                <div class="form-group">
+                    <label>Сила тока (I):</label>
+                    <input type="number" id="current" value="10" step="0.1" min="0" placeholder="Например: 10">
+                    <div class="note">Амперы (А)</div>
+                </div>
+            </div>
+            <div class="form-col">
+                <div class="form-group">
+                    <label>Расстояние до провода (r):</label>
+                    <input type="number" id="distance" value="0.1" step="0.01" min="0.001" placeholder="Например: 0.1">
+                    <div class="note">Метры (м)</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-row" id="additionalParams">
+            <div class="form-col">
+                <div class="form-group">
+                    <label>Радиус витка (R):</label>
+                    <input type="number" id="radius" value="0.1" step="0.01" min="0.001" placeholder="Например: 0.1">
+                    <div class="note">Метры (м)</div>
+                </div>
+            </div>
+            <div class="form-col">
+                <div class="form-group">
+                    <label>Количество витков (N):</label>
+                    <input type="number" id="turns" value="100" step="1" min="1" placeholder="Например: 100">
+                    <div class="note">штук</div>
+                </div>
+            </div>
+            <div class="form-col">
+                <div class="form-group">
+                    <label>Длина соленоида (L):</label>
+                    <input type="number" id="length" value="0.5" step="0.01" min="0.001" placeholder="Например: 0.5">
+                    <div class="note">Метры (м)</div>
+                </div>
+            </div>
+        </div>
+
+        <button onclick="calculateMagneticField()">Рассчитать поле</button>
+        <button class="reset" onclick="resetMagneticField()">Сбросить</button>
+
+        <!-- Результаты магнитного поля -->
+        <div id="magneticResult" style="display: none;">
+            <div class="result">
+                <h3>Результаты расчета магнитного поля</h3>
+                <div class="result-item" id="magneticFieldValue">Индукция: <span></span></div>
+                <div class="result-item" id="magneticFormula">Формула: <span></span></div>
+                <div class="note" id="magneticNote"></div>
+            </div>
+        </div>
+
+        <!-- исла лоуренца -->
+        <h2 style="margin-top: 40px;">2. Расчет силы Лоренца и радиуса траектории</h2>
+        <div class="info-text">Введите параметры заряженной частицы и магнитного поля</div>
+        
+        <div class="form-row">
+            <div class="form-col">
+                <div class="form-group">
+                    <label>Заряд частицы (q):</label>
+                    <input type="number" id="charge" value="1.6e-19" step="1e-20" min="0" placeholder="Например: 1.6e-19">
+                    <div class="note">Кулоны (Кл) | e = 1.6 × 10⁻¹⁹ Кл (заряд электрона)</div>
+                </div>
+            </div>
+            <div class="form-col">
+                <div class="form-group">
+                    <label>Скорость частицы (v):</label>
+                    <input type="number" id="velocity" value="1000" step="10" min="0" placeholder="Например: 1000">
+                    <div class="note">Метры в секунду (м/с)</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-col">
+                <div class="form-group">
+                    <label>Индукция поля (B):</label>
+                    <input type="number" id="magneticFieldLorentz" value="0.1" step="0.01" min="0" placeholder="Например: 0.1">
+                    <div class="note">Теслы (Тл)</div>
+                </div>
+            </div>
+            <div class="form-col">
+                <div class="form-group">
+                    <label>Угол между v и B (α):</label>
+                    <input type="number" id="angle" value="90" step="1" min="0" max="180" placeholder="Например: 90">
+                    <div class="note">Градусы (°)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Поле для массы частицы -->
+        <div class="form-row">
+            <div class="form-col">
+                <div class="form-group">
+                    <label>Масса частицы (m):</label>
+                    <input type="number" id="mass" value="9.11e-31" step="1e-32" min="0" placeholder="Например: 9.11e-31">
+                    <div class="note">Килограммы (кг) | mₑ = 9.11 × 10⁻³¹ кг (масса электрона)</div>
+                </div>
+            </div>
+            <div class="form-col">
+            </div>
+        </div>
+
+        <div class="formula-box">
+            <strong>Используемые формулы:</strong><br>
+            • Сила Лоренца: <strong>F = |q| · v · B · sinα</strong><br>
+            • Второй закон Ньютона: <strong>F = m · a = m · v² / R</strong><br>
+            • Радиус окружности (при α=90°): <strong>R = (m · v) / (|q| · B)</strong>
+        </div>
+
+        <button onclick="calculateLorentzForce()">Рассчитать силу и радиус</button>
+        <button class="reset" onclick="resetLorentzForce()">Сбросить</button>
+
+        <!-- Результаты силы Лоренца -->
+        <div id="lorentzResult" style="display: none;">
+            <div class="result">
+                <h3>Результаты расчета</h3>
+                <div class="result-item" id="lorentzForceValue">Сила Лоренца: <span></span></div>
+                <div class="result-item" id="lorentzFormula">Формула: <span></span></div>
+                <div class="result-item" id="lorentzComponents">Компоненты: <span></span></div>
+                <div class="result-item" id="lorentzRadius">Радиус траектории: <span></span></div>
+                <div class="result-item" id="lorentzNewton">Проверка по II закону Ньютона: <span></span></div>
+                <div class="note" id="lorentzNote"></div>
+            </div>
+        </div>
+
+        <!-- Константы -->
+        <div class="constants">
+            <h4>Справочная информация:</h4>
+            <p>• μ₀ (магнитная постоянная) = 4π × 10⁻⁷ Гн/м ≈ 1.256637 × 10⁻⁶ Гн/м</p>
+            <p>• mₑ (масса электрона) = 9.11 × 10⁻³¹ кг</p>
+            <p>• e (заряд электрона) = 1.6 × 10⁻¹⁹ Кл</p>
+            <p>• 1 нКл = 10⁻⁹ Кл | 1 мкКл = 10⁻⁶ Кл | 1 мТл = 10⁻³ Тл</p>
+        </div>
+        
+        <div class="constants">
+            <h4>Как пользоваться:</h4>
+            <p>В разделе "Магнитное поле" выберите тип источника и введите параметры → получите индукцию B</p>
+            <p>В разделе "Сила Лоренца" введите заряд, скорость, угол и массу частицы</p>
+            <p>Нажмите "Рассчитать силу и радиус" → получите силу Лоренца и радиус траектории</p>
+            <p>При угле 90° частица движется по окружности, при других углах - по спирали</p>
+        </div>
+    </div>
+
+    <script src="./scritp.js"></script>
+</body>
+</html>
